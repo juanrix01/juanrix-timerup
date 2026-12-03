@@ -146,10 +146,6 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
  $('apply').onclick=async()=>{const m=$('settime').value.trim().match(/^(?:(\d{1,3}):)?([0-5]?\d):([0-5]?\d)$/);if(!m){showError('Usa HH:MM:SS, por ejemplo 01:25:00');return}try{await writeState(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]),row.running);showError('')}catch(e){showError(e.message)}};
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(overlayUrlValue);showError('Enlace de tu overlay copiado.')}catch(e){prompt('Copia tu enlace personal:',overlayUrlValue)}};
  $('open').onclick=()=>{if(overlayUrlValue)window.open(overlayUrlValue,'_blank')};
- client.auth.onAuthStateChange(async(_event,newSession)=>{
-  const previous=session?.user?.id;session=newSession;
-  if(!overlay){updateAuthUI();if(session&&session.user.id!==previous){try{await setupPanel()}catch(e){showError(e.message)}}}
- });
  connect();setInterval(render,250);
 })();
 </script>
