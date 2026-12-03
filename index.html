@@ -58,7 +58,7 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
    <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
    <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
    <div class="row"><button class="primary" id="signup">Crear cuenta gratis</button><button id="signin">Iniciar sesión</button></div>
-   <div class="auth-note hide" id="authNotice" role="status" aria-live="polite"></div>
+   <div class="auth-note hide" id="authNotice" role="status" aria-live="polite"></div>\n   <button class="hide" id="resendEmail" type="button">Reenviar correo de confirmación</button>
    <div class="error" id="loginError" role="alert"></div><div class="success" id="loginSuccess" role="status" aria-live="polite"></div>
   </div>
   <div class="controls hide" id="controls">
@@ -80,7 +80,7 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
  const SUPABASE_URL='https://bvjyvpfbnlioiitcffec.supabase.co';
  const SUPABASE_KEY='sb_publishable_C9hTi1TgEKp5PAjYdIj4eg_BV3cxnyl';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}
+  auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}
  });
  const $=id=>document.getElementById(id);
  const params=new URLSearchParams(location.search);
@@ -88,7 +88,7 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
  const overlayToken=params.get('token');
  if(overlay)document.body.classList.add('overlay');
  let row={seconds:0,running:false,updated_at:new Date().toISOString()};
- let session=null,channel=null,overlayTimer=null,overlayUrlValue='';
+ let session=null,channel=null,overlayTimer=null,overlayUrlValue='',pendingEmail='';
  function current(){const base=Number(row.seconds)||0;return Math.max(0,base+(row.running?Math.max(0,(Date.now()-new Date(row.updated_at).getTime())/1000):0))}
  function fmt(n){n=Math.floor(Math.max(0,n));return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')}
  function render(){
@@ -137,9 +137,23 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
   }
   const authError=params.get('error_description')||params.get('error');
   if(authError){$('authNotice').classList.remove('hide');$('authNotice').classList.add('bad');$('authNotice').textContent='No se pudo confirmar el correo: '+decodeURIComponent(authError.replace(/\\+/g,' '));}
+  // Intercambia manualmente el código PKCE del enlace de confirmación antes de consultar la sesión.
+  const authCode=params.get('code');
+  if(authCode){
+   const {data:verified,error:verifyError}=await client.auth.exchangeCodeForSession(authCode);
+   if(verifyError){
+    $('authNotice').classList.remove('hide');$('authNotice').classList.add('bad');
+    $('authNotice').textContent='El enlace no pudo validarse o ya venció. Solicita otro correo de confirmación e inténtalo de nuevo. Detalle: '+verifyError.message;
+   }else{
+    session=verified.session;
+    $('authNotice').classList.remove('hide','wait','bad');
+    $('authNotice').textContent='¡Correo confirmado! Tu cuenta está activa. Estamos abriendo tu temporizador…';
+   }
+   history.replaceState({},document.title,location.pathname);
+  }
   const {data,error}=await client.auth.getSession();
   if(error)showError('Error al validar la sesión: '+error.message);
-  session=data.session;
+  session=data.session||session;
   updateAuthUI();
   if(session){
    try{await setupPanel();$('status').textContent='● CORREO CONFIRMADO · SESIÓN ACTIVA';
@@ -152,7 +166,7 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
  }
  $('signup').onclick=async()=>{
   showLoginError('');$('loginSuccess').textContent='';
-  const email=$('email').value.trim(),password=$('password').value;
+  const email=$('email').value.trim(),password=$('password').value;\n  pendingEmail=email;
   if(!email||password.length<6){showLoginError('Escribe un correo válido y una contraseña de al menos 6 caracteres.');return}
   const signupButton=$('signup');signupButton.disabled=true;signupButton.textContent='Creando cuenta…';
   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://juanrix01.github.io/juanrix-timerup/?auth=confirmed'}});
@@ -174,11 +188,23 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
   signinButton.disabled=false;signinButton.textContent='Iniciar sesión';
   if(error){
    const msg=error.message||'No se pudo iniciar sesión.';
-   showLoginError(msg.toLowerCase().includes('email not confirmed')?'Tu correo todavía no está confirmado. Abre el mensaje de confirmación que te enviamos y pulsa el enlace.':msg);
+   const lower=msg.toLowerCase();
+   showLoginError(lower.includes('email not confirmed')?'Tu correo todavía no está confirmado. Revisa tu bandeja de entrada y pulsa el enlace de confirmación. También puedes solicitar que te lo reenviemos.':lower.includes('invalid login credentials')?'El correo o la contraseña no coinciden. Verifica que estés usando el mismo correo con el que creaste la cuenta y que ya lo hayas confirmado.':msg);
+   if(lower.includes('email not confirmed')){$('resendEmail').classList.remove('hide');pendingEmail=$('email').value.trim();}
    return;
   }
+  $('resendEmail').classList.add('hide');
   session=data.session;updateAuthUI();
   try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
+ };
+ $('resendEmail').onclick=async()=>{
+  const email=pendingEmail||$('email').value.trim();
+  if(!email){showLoginError('Escribe el correo con el que te registraste.');return}
+  const btn=$('resendEmail');btn.disabled=true;btn.textContent='Enviando…';
+  const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://juanrix01.github.io/juanrix-timerup/?auth=confirmed'}});
+  btn.disabled=false;btn.textContent='Reenviar correo de confirmación';
+  if(error){showLoginError('No pudimos reenviar el correo: '+error.message)}
+  else{$('authNotice').classList.remove('hide','bad');$('authNotice').classList.add('wait');$('authNotice').textContent='Listo: enviamos otro correo a '+email+'. Revisa también Spam.';$('loginSuccess').textContent='';}
  };
  $('logout').onclick=async()=>{await client.auth.signOut();session=null;if(channel){await client.removeChannel(channel);channel=null}row={seconds:0,running:false,updated_at:new Date().toISOString()};updateAuthUI();$('status').textContent='● SESIÓN CERRADA';render()};
  $('start').onclick=async()=>{try{await writeState(current(),true);showError('')}catch(e){showError(e.message)}};
