@@ -18,11 +18,10 @@ button{border:1px solid var(--line);background:#202d43;color:var(--text);padding
 button.primary{background:var(--accent);border-color:var(--accent);color:#07140f}button:disabled{opacity:.45;cursor:not-allowed}
 input{background:#080e19;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;width:100%;min-width:0}
 .field{flex:1;min-width:180px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .small{font-size:12px;color:var(--muted);line-height:1.5;text-align:center;margin-top:18px}
-.hide{display:none!important}.error{color:#ff9b9b;text-align:center;font-size:13px;min-height:18px;margin-top:10px}
+.hide{display:none!important}.error{color:#ff9b9b;text-align:center;font-size:13px;min-height:18px;margin-top:10px}.success{color:var(--accent);text-align:center;font-size:13px;min-height:18px;margin-top:10px}
 .overlay{background:transparent;padding:0;display:block;min-height:0}.overlay .wrap{width:auto}.overlay .panel{border:0;background:transparent;box-shadow:none;padding:8px 14px}.overlay .brand,.overlay .sub,.overlay .controls,.overlay .login,.overlay .small{display:none!important}.overlay h1{font-size:18px;margin-bottom:2px;text-shadow:0 2px 5px #000}.overlay .clock{font-size:clamp(42px,8vw,76px);margin:0;text-shadow:0 2px 8px #000,0 0 18px #000}.overlay .status{font-size:10px;margin:0;text-shadow:0 2px 5px #000}
-@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.clock{letter-spacing:0}}
+@media(max-width:480px){.clock{letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -30,74 +29,114 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
  <div class="brand">JUAN RIX · STREAM TOOLS</div>
  <section class="panel">
   <h1>Tiempo en directo</h1>
-  <div class="sub">Un solo contador sincronizado para tus transmisiones</div>
+  <div class="sub">Tu temporizador independiente para TikTok, Kick y OBS</div>
   <div class="status" id="status">● CONECTANDO</div>
   <div class="clock" id="clock">00:00:00</div>
   <div class="login" id="login">
-   <div class="sub">Inicia sesión para controlar el contador</div>
-   <div class="row"><div class="field"><label for="email">Correo de tu usuario Supabase</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
-   <div class="row"><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
-   <div class="row"><button class="primary" id="signin">Iniciar sesión</button></div>
-   <div class="error" id="loginError"></div>
+   <div class="sub">Crea tu cuenta gratis o inicia sesión</div>
+   <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
+   <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
+   <div class="row"><button class="primary" id="signup">Crear cuenta gratis</button><button id="signin">Iniciar sesión</button></div>
+   <div class="error" id="loginError"></div><div class="success" id="loginSuccess"></div>
   </div>
   <div class="controls hide" id="controls">
-   <div class="row">
-    <button class="primary" id="start">▶ Iniciar</button><button id="pause">Ⅱ Pausar</button><button id="reset">↺ Reiniciar</button>
-   </div>
+   <div class="row"><button class="primary" id="start">▶ Iniciar</button><button id="pause">Ⅱ Pausar</button><button id="reset">↺ Reiniciar</button></div>
    <div class="row"><button id="minus">− 1 min</button><button id="plus">+ 1 min</button><button id="plus10">+ 10 min</button></div>
    <div class="row" style="align-items:end">
     <div class="field"><label for="settime">Establecer tiempo (HH:MM:SS)</label><input id="settime" value="00:00:00" inputmode="numeric" placeholder="01:25:00"></div>
     <button id="apply">Aplicar tiempo</button>
    </div>
-   <div class="row"><button id="logout">Cerrar sesión</button><button id="copy">Copiar enlace del overlay</button><button id="open">Abrir overlay</button></div>
+   <div class="row"><button id="logout">Cerrar sesión</button><button id="copy">Copiar enlace de mi overlay</button><button id="open">Abrir mi overlay</button></div>
+   <div class="small" id="overlayInfo">Tu enlace personal aparecerá aquí.</div>
   </div>
-  <div class="small">Mantén este panel abierto para controlar el tiempo. Usa el enlace del overlay como fuente de navegador en TikTok LIVE Studio, PRISM u OBS.</div>
+  <div class="small" id="helpText">Gratis y fácil de usar. Regístrate para crear tu propio contador; nadie más podrá modificarlo.</div>
   <div class="error" id="mainError"></div>
  </section>
 </div>
 <script>
-(()=> {
+(()=>{
  const SUPABASE_URL='https://bvjyvpfbnlioiitcffec.supabase.co';
  const SUPABASE_KEY='sb_publishable_C9hTi1TgEKp5PAjYdIj4eg_BV3cxnyl';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
- const overlay=new URLSearchParams(location.search).get('view')==='overlay';
+ const params=new URLSearchParams(location.search);
+ const overlay=params.get('view')==='overlay';
+ const overlayToken=params.get('token');
  if(overlay)document.body.classList.add('overlay');
  let row={seconds:0,running:false,updated_at:new Date().toISOString()};
- let session=null,channel=null,refreshing=false;
+ let session=null,channel=null,overlayTimer=null,overlayUrlValue='';
  function current(){const base=Number(row.seconds)||0;return Math.max(0,base+(row.running?Math.max(0,(Date.now()-new Date(row.updated_at).getTime())/1000):0))}
  function fmt(n){n=Math.floor(Math.max(0,n));return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')}
  function render(){
   $('clock').textContent=fmt(current());
   $('status').textContent=row.running?'● EN DIRECTO · CONTANDO':'● '+(current()>0?'PAUSADO':'LISTO PARA INICIAR');
-  if(!overlay){$('start').disabled=row.running;$('pause').disabled=!row.running}
+  if(!overlay&&session){$('start').disabled=row.running;$('pause').disabled=!row.running}
  }
  function showError(msg){$('mainError').textContent=msg||''}
- async function fetchRow(){
-  const {data,error}=await client.from('stream_timer').select('id,seconds,running,updated_at').eq('id',1).single();
+ function showLoginError(msg){$('loginError').textContent=msg||''}
+ async function loadOwnTimer(){
+  const {data,error}=await client.from('user_stream_timers').select('user_id,seconds,running,updated_at,overlay_token').eq('user_id',session.user.id).maybeSingle();
+  if(error)throw error;
+  if(data){row=data;overlayUrlValue=makeOverlayUrl(data.overlay_token);render();$('overlayInfo').textContent='Tu enlace: '+overlayUrlValue;return}
+  const {data:created,error:createError}=await client.from('user_stream_timers').insert({user_id:session.user.id}).select('user_id,seconds,running,updated_at,overlay_token').single();
+  if(createError)throw createError;
+  row=created;overlayUrlValue=makeOverlayUrl(created.overlay_token);render();$('overlayInfo').textContent='Tu enlace: '+overlayUrlValue;
+ }
+ function makeOverlayUrl(token){const u=new URL(location.href);u.search='';u.searchParams.set('view','overlay');u.searchParams.set('token',token);return u.href}
+ async function writeState(seconds,running){
+  if(!session)throw new Error('Inicia sesión para controlar tu temporizador.');
+  const {data,error}=await client.from('user_stream_timers').update({seconds:Math.max(0,Math.floor(seconds)),running,updated_at:new Date().toISOString()}).eq('user_id',session.user.id).select('user_id,seconds,running,updated_at,overlay_token').single();
   if(error)throw error;row=data;render();
  }
- async function writeState(seconds,running){
-  const {error}=await client.from('stream_timer').update({seconds:Math.max(0,Math.floor(seconds)),running,updated_at:new Date().toISOString()}).eq('id',1);
-  if(error)throw error;await fetchRow();
- }
- async function connect(){
-  try{await fetchRow();$('status').textContent='● SINCRONIZADO';}
-  catch(e){showError('No se pudo leer el contador: '+e.message);$('status').textContent='● ERROR DE CONEXIÓN';}
-  const {data}=await client.auth.getSession();session=data.session;
-  if(!overlay)updateAuthUI();
-  channel=client.channel('stream_timer_changes').on('postgres_changes',{event:'UPDATE',schema:'public',table:'stream_timer',filter:'id=eq.1'},payload=>{row=payload.new;render()}).subscribe();
+ async function loadPublicTimer(){
+  if(!overlayToken){$('status').textContent='● ENLACE NO VÁLIDO';return}
+  const {data,error}=await client.rpc('get_public_stream_timer',{p_overlay_token:overlayToken});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result){$('status').textContent='● TEMPORIZADOR NO ENCONTRADO';return}
+  row=result;render();
  }
  function updateAuthUI(){
   $('login').classList.toggle('hide',!!session);$('controls').classList.toggle('hide',!session);
+  $('helpText').classList.toggle('hide',!!session);
  }
- $('signin').onclick=async()=>{
-  $('loginError').textContent='';
-  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  if(error){$('loginError').textContent=error.message;return}
-  session=data.session;updateAuthUI();
+ async function setupPanel(){
+  await loadOwnTimer();
+  if(channel)await client.removeChannel(channel);
+  channel=client.channel('user_timer_'+session.user.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'user_stream_timers',filter:'user_id=eq.'+session.user.id},payload=>{row=payload.new;render()}).subscribe();
+ }
+ async function connect(){
+  if(overlay){
+   try{await loadPublicTimer();setInterval(()=>loadPublicTimer().catch(e=>{$('status').textContent='● ERROR DE CONEXIÓN'}),1500)}
+   catch(e){$('status').textContent='● ERROR DE CONEXIÓN'}
+   return;
+  }
+  const {data,error}=await client.auth.getSession();
+  if(error)showError(error.message);
+  session=data.session;
+  updateAuthUI();
+  if(session){try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}}
+  else{$('status').textContent='● CREA TU CUENTA GRATIS'}
+ }
+ $('signup').onclick=async()=>{
+  showLoginError('');$('loginSuccess').textContent='';
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||password.length<6){showLoginError('Escribe un correo válido y una contraseña de al menos 6 caracteres.');return}
+  const {data,error}=await client.auth.signUp({email,password});
+  if(error){showLoginError(error.message);return}
+  if(data.session){
+   session=data.session;updateAuthUI();
+   try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError(e.message)}
+  }else{$('loginSuccess').textContent='Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.'}
  };
- $('logout').onclick=async()=>{await client.auth.signOut();session=null;updateAuthUI()};
+ $('signin').onclick=async()=>{
+  showLoginError('');$('loginSuccess').textContent='';
+  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){showLoginError(error.message);return}
+  session=data.session;updateAuthUI();
+  try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
+ };
+ $('logout').onclick=async()=>{await client.auth.signOut();session=null;if(channel){await client.removeChannel(channel);channel=null}row={seconds:0,running:false,updated_at:new Date().toISOString()};updateAuthUI();$('status').textContent='● SESIÓN CERRADA';render()};
  $('start').onclick=async()=>{try{await writeState(current(),true);showError('')}catch(e){showError(e.message)}};
  $('pause').onclick=async()=>{try{await writeState(current(),false);showError('')}catch(e){showError(e.message)}};
  $('reset').onclick=async()=>{try{await writeState(0,false);showError('')}catch(e){showError(e.message)}};
@@ -105,10 +144,12 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
  $('minus').onclick=async()=>{try{await writeState(current()-60,row.running)}catch(e){showError(e.message)}};
  $('plus10').onclick=async()=>{try{await writeState(current()+600,row.running)}catch(e){showError(e.message)}};
  $('apply').onclick=async()=>{const m=$('settime').value.trim().match(/^(?:(\d{1,3}):)?([0-5]?\d):([0-5]?\d)$/);if(!m){showError('Usa HH:MM:SS, por ejemplo 01:25:00');return}try{await writeState(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]),row.running);showError('')}catch(e){showError(e.message)}};
- function overlayUrl(){const u=new URL(location.href);u.search='?view=overlay';return u.href}
- $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(overlayUrl());showError('Enlace del overlay copiado.')}catch(e){prompt('Copia este enlace:',overlayUrl())}};
- $('open').onclick=()=>window.open(overlayUrl(),'_blank');
- client.auth.onAuthStateChange((_event,newSession)=>{session=newSession;if(!overlay)updateAuthUI()});
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(overlayUrlValue);showError('Enlace de tu overlay copiado.')}catch(e){prompt('Copia tu enlace personal:',overlayUrlValue)}};
+ $('open').onclick=()=>{if(overlayUrlValue)window.open(overlayUrlValue,'_blank')};
+ client.auth.onAuthStateChange(async(_event,newSession)=>{
+  const previous=session?.user?.id;session=newSession;
+  if(!overlay){updateAuthUI();if(session&&session.user.id!==previous){try{await setupPanel()}catch(e){showError(e.message)}}}
+ });
  connect();setInterval(render,250);
 })();
 </script>
