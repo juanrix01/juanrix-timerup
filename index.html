@@ -22,40 +22,6 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
 .hide{display:none!important}.error{color:#ff9b9b;text-align:center;font-size:13px;min-height:18px;margin-top:10px}.success{color:var(--accent);text-align:center;font-size:13px;min-height:18px;margin-top:10px}
 .overlay{background:transparent;padding:0;display:block;min-height:0}.overlay .wrap{width:auto}.overlay .panel{border:0;background:transparent;box-shadow:none;padding:8px 14px}.overlay .brand,.overlay .sub,.overlay .controls,.overlay .login,.overlay .small{display:none!important}.overlay h1{font-size:18px;margin-bottom:2px;text-shadow:0 2px 5px #000}.overlay .clock{font-size:clamp(42px,8vw,76px);margin:0;text-shadow:0 2px 8px #000,0 0 18px #000}.overlay .status{font-size:10px;margin:0;text-shadow:0 2px 5px #000}
 @media(max-width:480px){.clock{letter-spacing:0}}
-
-.auth-tabs{display:flex;gap:8px;margin:18px 0 22px;padding:5px;border:1px solid #30415e;border-radius:13px;background:#0a1220}
-.auth-tab{flex:1;background:transparent;border:0;color:var(--muted);padding:12px 10px}
-.auth-tab.active{background:#263851;color:#fff;box-shadow:inset 0 0 0 1px #4b617f}
-#submitAuth{min-height:48px}
-/* Progreso visual del registro */
-.signup-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 20px}
-.signup-step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;color:#8291aa;transition:color .25s}
-.signup-step span{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;border:1px solid #43516b;background:#101a2a;font-size:12px;font-weight:800;transition:all .25s}
-.signup-step small{font-size:10px;white-space:nowrap}
-.signup-step.active{color:#c9ffed}.signup-step.active span{background:var(--accent);border-color:var(--accent);color:#07140f;box-shadow:0 0 0 5px #39d6a21c}
-.signup-steps>i{height:1px;width:28px;background:linear-gradient(90deg,#43516b,#26344d);margin-top:-17px}
-.auth-note{animation:rise .3s ease both}
-@media(max-width:420px){.signup-steps{gap:4px}.signup-step{min-width:65px}.signup-step small{font-size:9px}.signup-steps>i{width:18px}}
-/* Registro moderno */
-body:before{content:"";position:fixed;inset:-30%;pointer-events:none;background:radial-gradient(circle at 18% 20%,#39d6a21c,transparent 28%),radial-gradient(circle at 82% 70%,#5686ff18,transparent 30%);animation:ambient 14s ease-in-out infinite alternate}
-@keyframes ambient{to{transform:translate3d(2%, -1%,0) scale(1.04)}}
-.panel{position:relative;overflow:hidden;backdrop-filter:blur(18px);transition:border-color .25s,transform .25s}
-.panel:before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.8}
-.login{max-width:460px;margin:28px auto 8px;padding:22px;border:1px solid #30415e;border-radius:18px;background:linear-gradient(145deg,#17243a,#0d1422);box-shadow:0 12px 35px #0004;animation:rise .45s ease both}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.login .sub{margin:0 0 18px}.login .row{margin:14px 0}
-input{transition:border-color .2s,box-shadow .2s}input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #39d6a222}
-button{transition:transform .16s,filter .16s,border-color .16s}button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}button:active:not(:disabled){transform:translateY(0)}
-button.primary{box-shadow:0 7px 20px #39d6a22a}
-.auth-note{border:1px solid #365b56;background:#102b28;color:#baf7e4;padding:13px 14px;border-radius:12px;font-size:13px;line-height:1.55;text-align:left;margin:14px 0}
-.auth-note strong{color:#fff}.auth-note a{color:#7cebc5}
-.auth-note.wait{border-color:#66552c;background:#2b2413;color:#ffe6a6}
-.auth-note.bad{border-color:#653b43;background:#2b171d;color:#ffc0c8}
-#signup,#signin{min-width:150px;flex:1}
-#loginError,#loginSuccess{overflow-wrap:anywhere}
-.controls{animation:rise .35s ease both}
-@media(max-width:520px){.login{padding:16px;margin:18px 0}.login .row{gap:8px}#signup,#signin{width:100%}}
-
 </style>
 </head>
 <body>
@@ -67,17 +33,11 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
   <div class="status" id="status">● CONECTANDO</div>
   <div class="clock" id="clock">00:00:00</div>
   <div class="login" id="login">
-   <div class="sub">Accede a tu temporizador o crea tu cuenta gratis.</div>
-   <div class="auth-tabs">
-    <button id="tabSignin" class="auth-tab active" type="button">Iniciar sesión</button>
-    <button id="tabSignup" class="auth-tab" type="button">Registrarse</button>
-   </div>
+   <div class="sub">Crea tu cuenta gratis o inicia sesión</div>
    <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
-   <div class="row"><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña (mínimo 6 caracteres)"></div></div>
-   <div class="row"><button class="primary" id="submitAuth" type="button" style="width:100%">Iniciar sesión</button></div>
-   <div class="auth-note hide" id="authNotice" role="status" aria-live="polite"></div>
-   <button class="hide" id="resendEmail" type="button">Reenviar correo de confirmación</button>
-   <div class="error" id="loginError" role="alert"></div><div class="success" id="loginSuccess" role="status" aria-live="polite"></div>
+   <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
+   <div class="row"><button class="primary" id="signup">Crear cuenta gratis</button><button id="signin">Iniciar sesión</button></div>
+   <div class="error" id="loginError"></div><div class="success" id="loginSuccess"></div>
   </div>
   <div class="controls hide" id="controls">
    <div class="row"><button class="primary" id="start">▶ Iniciar</button><button id="pause">Ⅱ Pausar</button><button id="reset">↺ Reiniciar</button></div>
@@ -97,16 +57,14 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
 (()=>{
  const SUPABASE_URL='https://bvjyvpfbnlioiitcffec.supabase.co';
  const SUPABASE_KEY='sb_publishable_C9hTi1TgEKp5PAjYdIj4eg_BV3cxnyl';
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}
- });
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
  const params=new URLSearchParams(location.search);
  const overlay=params.get('view')==='overlay';
  const overlayToken=params.get('token');
  if(overlay)document.body.classList.add('overlay');
  let row={seconds:0,running:false,updated_at:new Date().toISOString()};
- let session=null,channel=null,overlayTimer=null,overlayUrlValue='',pendingEmail='';
+ let session=null,channel=null,overlayTimer=null,overlayUrlValue='';
  function current(){const base=Number(row.seconds)||0;return Math.max(0,base+(row.running?Math.max(0,(Date.now()-new Date(row.updated_at).getTime())/1000):0))}
  function fmt(n){n=Math.floor(Math.max(0,n));return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')}
  function render(){
@@ -153,88 +111,30 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
    catch(e){$('status').textContent='● ERROR DE CONEXIÓN'}
    return;
   }
-  const authError=params.get('error_description')||params.get('error');
-  if(authError){$('authNotice').classList.remove('hide');$('authNotice').classList.add('bad');$('authNotice').textContent='No se pudo confirmar el correo: '+decodeURIComponent(authError.replace(/\\+/g,' '));}
-  // Intercambia manualmente el código PKCE del enlace de confirmación antes de consultar la sesión.
-  const authCode=params.get('code');
-  if(authCode){
-   const {data:verified,error:verifyError}=await client.auth.exchangeCodeForSession(authCode);
-   if(verifyError){
-    $('authNotice').classList.remove('hide');$('authNotice').classList.add('bad');
-    $('authNotice').textContent='El enlace no pudo validarse o ya venció. Solicita otro correo de confirmación e inténtalo de nuevo. Detalle: '+verifyError.message;
-   }else{
-    session=verified.session;
-    $('authNotice').classList.remove('hide','wait','bad');
-    $('authNotice').textContent='¡Correo confirmado! Tu cuenta está activa. Estamos abriendo tu temporizador…';
-   }
-   history.replaceState({},document.title,location.pathname);
-  }
   const {data,error}=await client.auth.getSession();
-  if(error)showError('Error al validar la sesión: '+error.message);
-  session=data.session||session;
+  if(error)showError(error.message);
+  session=data.session;
   updateAuthUI();
-  if(session){
-   try{await setupPanel();$('status').textContent='● CORREO CONFIRMADO · SESIÓN ACTIVA';
-    if(params.has('auth')||params.has('code')){$('authNotice').classList.remove('hide','wait','bad');$('authNotice').textContent='¡Correo confirmado correctamente! Tu cuenta ya está activa y has iniciado sesión.';history.replaceState({},document.title,location.pathname);}
-   }catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
-  }else{
-   $('status').textContent='● CREA TU CUENTA GRATIS';
-   if(params.has('auth')||params.has('code')){$('authNotice').classList.remove('hide');$('authNotice').classList.add('wait');$('authNotice').textContent='El correo fue abierto. Si ya confirmaste tu cuenta, inicia sesión con el mismo correo y contraseña.';history.replaceState({},document.title,location.pathname);}
-  }
+  if(session){try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}}
+  else{$('status').textContent='● CREA TU CUENTA GRATIS'}
  }
- let authMode='signin';
- function setAuthMode(mode){
-  authMode=mode;
-  $('tabSignin').classList.toggle('active',mode==='signin');
-  $('tabSignup').classList.toggle('active',mode==='signup');
-  $('submitAuth').textContent=mode==='signup'?'Crear cuenta gratis':'Iniciar sesión';
-  $('password').autocomplete=mode==='signup'?'new-password':'current-password';
-  $('loginError').textContent='';$('loginSuccess').textContent='';
-  $('authNotice').classList.add('hide');$('resendEmail').classList.add('hide');
- }
- $('tabSignin').onclick=()=>setAuthMode('signin');
- $('tabSignup').onclick=()=>setAuthMode('signup');
- $('submitAuth').onclick=async()=>{
+ $('signup').onclick=async()=>{
   showLoginError('');$('loginSuccess').textContent='';
   const email=$('email').value.trim(),password=$('password').value;
-  if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showLoginError('Escribe un correo electrónico válido.');$('email').focus();return}
-  if(password.length<6){showLoginError('La contraseña debe tener al menos 6 caracteres.');$('password').focus();return}
-  const btn=$('submitAuth');btn.disabled=true;btn.textContent=authMode==='signup'?'Creando cuenta…':'Ingresando…';
-  if(authMode==='signup'){
-   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://juanrix01.github.io/juanrix-timerup/?auth=confirmed'}});
-   btn.disabled=false;btn.textContent='Crear cuenta gratis';
-   if(error){showLoginError(error.message);return}
-   if(data.session){
-    session=data.session;updateAuthUI();
-    try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
-   }else{
-    $('authNotice').classList.remove('hide','bad');$('authNotice').classList.add('wait');
-    $('authNotice').innerHTML='<strong>¡Registro casi listo!</strong><br>Te enviamos un correo a <strong>'+email.replace(/[&<>"']/g,'')+'</strong>. Mantente pendiente de tu bandeja de entrada, abre el mensaje y pulsa <strong>Confirmar correo</strong>. Si no lo ves, revisa Spam. Después vuelve aquí e inicia sesión.';
-    $('resendEmail').classList.remove('hide');
-    $('loginSuccess').textContent='Debes confirmar el correo antes de iniciar sesión.';
-    pendingEmail=email;
-   }
-  }else{
-   const {data,error}=await client.auth.signInWithPassword({email,password});
-   btn.disabled=false;btn.textContent='Iniciar sesión';
-   if(error){
-    const msg=error.message||'No se pudo iniciar sesión.',lower=msg.toLowerCase();
-    showLoginError(lower.includes('email not confirmed')?'Tu correo todavía no está confirmado. Revisa tu bandeja de entrada y pulsa el enlace de confirmación.':lower.includes('invalid login credentials')?'El correo o la contraseña no coinciden. Si acabas de registrarte, confirma primero tu correo.':msg);
-    if(lower.includes('email not confirmed')){$('resendEmail').classList.remove('hide');pendingEmail=email}
-    return;
-   }
-   $('resendEmail').classList.add('hide');session=data.session;updateAuthUI();
-   try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
-  }
+  if(!email||password.length<6){showLoginError('Escribe un correo válido y una contraseña de al menos 6 caracteres.');return}
+  const {data,error}=await client.auth.signUp({email,password});
+  if(error){showLoginError(error.message);return}
+  if(data.session){
+   session=data.session;updateAuthUI();
+   try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError(e.message)}
+  }else{$('loginSuccess').textContent='Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.'}
  };
- $('resendEmail').onclick=async()=>{
-  const email=pendingEmail||$('email').value.trim();
-  if(!email){showLoginError('Escribe el correo con el que te registraste.');return}
-  const btn=$('resendEmail');btn.disabled=true;btn.textContent='Enviando…';
-  const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://juanrix01.github.io/juanrix-timerup/?auth=confirmed'}});
-  btn.disabled=false;btn.textContent='Reenviar correo de confirmación';
-  if(error){showLoginError('No pudimos reenviar el correo: '+error.message)}
-  else{$('authNotice').classList.remove('hide','bad');$('authNotice').classList.add('wait');$('authNotice').textContent='Listo: enviamos otro correo a '+email+'. Revisa también Spam.';$('loginSuccess').textContent='';}
+ $('signin').onclick=async()=>{
+  showLoginError('');$('loginSuccess').textContent='';
+  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){showLoginError(error.message);return}
+  session=data.session;updateAuthUI();
+  try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
  };
  $('logout').onclick=async()=>{await client.auth.signOut();session=null;if(channel){await client.removeChannel(channel);channel=null}row={seconds:0,running:false,updated_at:new Date().toISOString()};updateAuthUI();$('status').textContent='● SESIÓN CERRADA';render()};
  $('start').onclick=async()=>{try{await writeState(current(),true);showError('')}catch(e){showError(e.message)}};
@@ -246,6 +146,10 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
  $('apply').onclick=async()=>{const m=$('settime').value.trim().match(/^(?:(\d{1,3}):)?([0-5]?\d):([0-5]?\d)$/);if(!m){showError('Usa HH:MM:SS, por ejemplo 01:25:00');return}try{await writeState(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]),row.running);showError('')}catch(e){showError(e.message)}};
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(overlayUrlValue);showError('Enlace de tu overlay copiado.')}catch(e){prompt('Copia tu enlace personal:',overlayUrlValue)}};
  $('open').onclick=()=>{if(overlayUrlValue)window.open(overlayUrlValue,'_blank')};
+ client.auth.onAuthStateChange(async(_event,newSession)=>{
+  const previous=session?.user?.id;session=newSession;
+  if(!overlay){updateAuthUI();if(session&&session.user.id!==previous){try{await setupPanel()}catch(e){showError(e.message)}}}
+ });
  connect();setInterval(render,250);
 })();
 </script>
