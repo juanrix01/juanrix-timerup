@@ -65,13 +65,15 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
   <div class="login" id="login">
    <div class="sub">Crea tu cuenta gratis o inicia sesión</div>
    <div class="signup-steps" aria-label="Pasos para comenzar">
-    <div class="signup-step active"><span>1</span><small>Regístrate</small></div>
-    <i></i><div class="signup-step"><span>2</span><small>Confirma tu correo</small></div>
-    <i></i><div class="signup-step"><span>3</span><small>Entra y configura</small></div>
+    <div class="signup-step active"><span>1</span><small>Correo</small></div>
+    <i></i><div class="signup-step"><span>2</span><small>Contraseña</small></div>
+    <i></i><div class="signup-step"><span>3</span><small>Confirmación</small></div>
    </div>
    <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
-   <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
-   <div class="row"><button class="primary" id="signup">Crear cuenta gratis</button><button id="signin">Iniciar sesión</button></div>
+   <div class="row" id="continueRow"><button class="primary" id="continueAuth" type="button" style="width:100%">Siguiente</button></div>
+   <div class="row hide" id="passwordRow"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
+   <div class="row hide" id="authButtons"><button class="primary" id="signup" type="button">Crear cuenta gratis</button><button id="signin" type="button">Iniciar sesión</button></div>
+   <div class="row hide" id="backRow"><button id="backAuth" type="button">← Cambiar correo</button></div>
    <div class="auth-note hide" id="authNotice" role="status" aria-live="polite"></div>\n   <button class="hide" id="resendEmail" type="button">Reenviar correo de confirmación</button>
    <div class="error" id="loginError" role="alert"></div><div class="success" id="loginSuccess" role="status" aria-live="polite"></div>
   </div>
@@ -178,6 +180,31 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
    if(params.has('auth')||params.has('code')){$('authNotice').classList.remove('hide');$('authNotice').classList.add('wait');$('authNotice').textContent='El correo fue abierto. Si ya confirmaste tu cuenta, inicia sesión con el mismo correo y contraseña.';history.replaceState({},document.title,location.pathname);}
   }
  }
+ $('continueAuth').onclick=()=>{
+  showLoginError('');$('loginSuccess').textContent='';
+  const email=$('email').value.trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showLoginError('Escribe un correo electrónico válido para continuar.');$('email').focus();return}
+  pendingEmail=email;
+  $('email').readOnly=true;
+  $('continueRow').classList.add('hide');
+  $('passwordRow').classList.remove('hide');
+  $('authButtons').classList.remove('hide');
+  $('backRow').classList.remove('hide');
+  $('password').focus();
+  $('signup-steps')?.classList.add('step-two');
+  document.querySelectorAll('.signup-step').forEach((el,i)=>el.classList.toggle('active',i<2));
+ };
+ $('backAuth').onclick=()=>{
+  $('email').readOnly=false;
+  $('continueRow').classList.remove('hide');
+  $('passwordRow').classList.add('hide');
+  $('authButtons').classList.add('hide');
+  $('backRow').classList.add('hide');
+  $('password').value='';
+  showLoginError('');$('loginSuccess').textContent='';
+  document.querySelectorAll('.signup-step').forEach((el,i)=>el.classList.toggle('active',i===0));
+  $('email').focus();
+ };
  $('signup').onclick=async()=>{
   showLoginError('');$('loginSuccess').textContent='';
   const email=$('email').value.trim(),password=$('password').value;\n  pendingEmail=email;
