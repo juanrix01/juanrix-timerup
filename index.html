@@ -23,6 +23,15 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
 .overlay{background:transparent;padding:0;display:block;min-height:0}.overlay .wrap{width:auto}.overlay .panel{border:0;background:transparent;box-shadow:none;padding:8px 14px}.overlay .brand,.overlay .sub,.overlay .controls,.overlay .login,.overlay .small{display:none!important}.overlay h1{font-size:18px;margin-bottom:2px;text-shadow:0 2px 5px #000}.overlay .clock{font-size:clamp(42px,8vw,76px);margin:0;text-shadow:0 2px 8px #000,0 0 18px #000}.overlay .status{font-size:10px;margin:0;text-shadow:0 2px 5px #000}
 @media(max-width:480px){.clock{letter-spacing:0}}
 
+/* Progreso visual del registro */
+.signup-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 20px}
+.signup-step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;color:#8291aa;transition:color .25s}
+.signup-step span{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;border:1px solid #43516b;background:#101a2a;font-size:12px;font-weight:800;transition:all .25s}
+.signup-step small{font-size:10px;white-space:nowrap}
+.signup-step.active{color:#c9ffed}.signup-step.active span{background:var(--accent);border-color:var(--accent);color:#07140f;box-shadow:0 0 0 5px #39d6a21c}
+.signup-steps>i{height:1px;width:28px;background:linear-gradient(90deg,#43516b,#26344d);margin-top:-17px}
+.auth-note{animation:rise .3s ease both}
+@media(max-width:420px){.signup-steps{gap:4px}.signup-step{min-width:65px}.signup-step small{font-size:9px}.signup-steps>i{width:18px}}
 /* Registro moderno */
 body:before{content:"";position:fixed;inset:-30%;pointer-events:none;background:radial-gradient(circle at 18% 20%,#39d6a21c,transparent 28%),radial-gradient(circle at 82% 70%,#5686ff18,transparent 30%);animation:ambient 14s ease-in-out infinite alternate}
 @keyframes ambient{to{transform:translate3d(2%, -1%,0) scale(1.04)}}
@@ -55,6 +64,11 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
   <div class="clock" id="clock">00:00:00</div>
   <div class="login" id="login">
    <div class="sub">Crea tu cuenta gratis o inicia sesión</div>
+   <div class="signup-steps" aria-label="Pasos para comenzar">
+    <div class="signup-step active"><span>1</span><small>Regístrate</small></div>
+    <i></i><div class="signup-step"><span>2</span><small>Confirma tu correo</small></div>
+    <i></i><div class="signup-step"><span>3</span><small>Entra y configura</small></div>
+   </div>
    <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
    <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
    <div class="row"><button class="primary" id="signup">Crear cuenta gratis</button><button id="signin">Iniciar sesión</button></div>
