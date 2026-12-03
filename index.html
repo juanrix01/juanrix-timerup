@@ -18,6 +18,8 @@ button{border:1px solid var(--line);background:#202d43;color:var(--text);padding
 button.primary{background:var(--accent);border-color:var(--accent);color:#07140f}button:disabled{opacity:.45;cursor:not-allowed}
 input{background:#080e19;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;width:100%;min-width:0}
 .field{flex:1;min-width:180px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 18px}.auth-tabs button{background:#0b1321;color:var(--muted);border-color:#26344d}.auth-tabs button.active{background:var(--accent);color:#07140f;border-color:var(--accent)}
+.auth-note{background:#0b1920;border:1px solid #245b4d;border-radius:12px;padding:14px;margin:14px 0;color:#d8fff1;font-size:13px;line-height:1.55}.auth-note strong{display:block;color:var(--accent);margin-bottom:5px}.auth-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.auth-actions button{font-size:13px;padding:10px 12px}.muted-link{background:transparent;border-color:transparent;color:#a9c6ff;text-decoration:underline;padding:8px}.auth-heading{font-size:18px;text-align:center;margin:0 0 6px}.auth-description{font-size:13px;color:var(--muted);text-align:center;margin:0 0 18px;line-height:1.5}.busy{opacity:.65;pointer-events:none}.step{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:7px 0}.step b{color:var(--accent);min-width:20px}
 .small{font-size:12px;color:var(--muted);line-height:1.5;text-align:center;margin-top:18px}
 .hide{display:none!important}.error{color:#ff9b9b;text-align:center;font-size:13px;min-height:18px;margin-top:10px}.success{color:var(--accent);text-align:center;font-size:13px;min-height:18px;margin-top:10px}
 .overlay{background:transparent;padding:0;display:block;min-height:0}.overlay .wrap{width:auto}.overlay .panel{border:0;background:transparent;box-shadow:none;padding:8px 14px}.overlay .brand,.overlay .sub,.overlay .controls,.overlay .login,.overlay .small{display:none!important}.overlay h1{font-size:18px;margin-bottom:2px;text-shadow:0 2px 5px #000}.overlay .clock{font-size:clamp(42px,8vw,76px);margin:0;text-shadow:0 2px 8px #000,0 0 18px #000}.overlay .status{font-size:10px;margin:0;text-shadow:0 2px 5px #000}
@@ -33,11 +35,18 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
   <div class="status" id="status">● CONECTANDO</div>
   <div class="clock" id="clock">00:00:00</div>
   <div class="login" id="login">
-   <div class="sub">Crea tu cuenta gratis o inicia sesión</div>
-   <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
-   <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
-   <div class="row"><button class="primary" id="signup">Crear cuenta gratis</button><button id="signin">Iniciar sesión</button></div>
-   <div class="error" id="loginError"></div><div class="success" id="loginSuccess"></div>
+   <div class="auth-tabs"><button type="button" class="active" id="tabSignin">Iniciar sesión</button><button type="button" id="tabSignup">Registrarse</button></div>
+   <div id="signinPanel">
+    <h2 class="auth-heading">Qué bueno tenerte de vuelta</h2><p class="auth-description">Entra a tu cuenta para controlar tu temporizador y tu enlace personal.</p>
+   </div>
+   <div id="signupPanel" class="hide">
+    <h2 class="auth-heading">Crea tu cuenta gratis</h2><p class="auth-description">Regístrate en menos de un minuto. Tu contador será privado y exclusivo para ti.</p>
+   </div>
+   <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="nombre@correo.com"></div></div>
+   <div class="row"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></div></div>
+   <div class="row"><button class="primary" id="signin">Iniciar sesión</button><button class="primary hide" id="signup">Crear cuenta gratis</button></div>
+   <div class="auth-note hide" id="emailNotice"><strong>¡Un paso más para activar tu cuenta!</strong><div>Te enviamos un correo de confirmación. Revisa tu bandeja de entrada y también Spam o Correo no deseado. Abre el mensaje y pulsa el enlace para confirmar tu dirección. Después vuelve aquí e inicia sesión.</div><div class="auth-actions"><button type="button" id="resend" class="primary">Reenviar correo de confirmación</button><button type="button" id="backSignin" class="muted-link">Volver a iniciar sesión</button></div></div>
+   <div class="error" id="loginError" role="alert" aria-live="polite"></div><div class="success" id="loginSuccess" role="status" aria-live="polite"></div>
   </div>
   <div class="controls hide" id="controls">
    <div class="row"><button class="primary" id="start">▶ Iniciar</button><button id="pause">Ⅱ Pausar</button><button id="reset">↺ Reiniciar</button></div>
@@ -74,6 +83,9 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
  }
  function showError(msg){$('mainError').textContent=msg||''}
  function showLoginError(msg){$('loginError').textContent=msg||''}
+ function setAuthTab(tab){const signup=tab==='signup';$('tabSignin').classList.toggle('active',!signup);$('tabSignup').classList.toggle('active',signup);$('signinPanel').classList.toggle('hide',signup);$('signupPanel').classList.toggle('hide',!signup);$('signin').classList.toggle('hide',signup);$('signup').classList.toggle('hide',!signup);$('emailNotice').classList.add('hide');showLoginError('');$('loginSuccess').textContent=''}
+ function authMessage(message){const m=(message||'').toLowerCase();if(m.includes('invalid login credentials'))return 'El correo o la contraseña no son correctos. Verifica los datos e inténtalo de nuevo.';if(m.includes('email not confirmed'))return 'Tu correo todavía no está confirmado. Revisa el mensaje que te enviamos o solicita que lo reenviemos.';if(m.includes('user already registered'))return 'Ese correo ya tiene una cuenta. Ve a Iniciar sesión.';if(m.includes('password should be at least'))return 'La contraseña debe tener al menos 6 caracteres.';if(m.includes('rate limit'))return 'Has solicitado varios correos en poco tiempo. Espera un momento e inténtalo otra vez.';return message||'Ocurrió un error. Inténtalo de nuevo.'}
+ function setBusy(busy){$('login').classList.toggle('busy',busy);$('signin').disabled=busy;$('signup').disabled=busy;$('resend').disabled=busy}
  async function loadOwnTimer(){
   const {data,error}=await client.from('user_stream_timers').select('user_id,seconds,running,updated_at,overlay_token').eq('user_id',session.user.id).maybeSingle();
   if(error)throw error;
@@ -118,24 +130,27 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
   if(session){try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}}
   else{$('status').textContent='● CREA TU CUENTA GRATIS'}
  }
+ $('tabSignin').onclick=()=>setAuthTab('signin');$('tabSignup').onclick=()=>setAuthTab('signup');$('backSignin').onclick=()=>setAuthTab('signin');
  $('signup').onclick=async()=>{
-  showLoginError('');$('loginSuccess').textContent='';
-  const email=$('email').value.trim(),password=$('password').value;
-  if(!email||password.length<6){showLoginError('Escribe un correo válido y una contraseña de al menos 6 caracteres.');return}
-  const {data,error}=await client.auth.signUp({email,password});
-  if(error){showLoginError(error.message);return}
-  if(data.session){
-   session=data.session;updateAuthUI();
-   try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError(e.message)}
-  }else{$('loginSuccess').textContent='Cuenta creada. Revisa tu correo para confirmar el registro y luego inicia sesión.'}
+  showLoginError('');$('loginSuccess').textContent='';const email=$('email').value.trim(),password=$('password').value;
+  if(!email||!email.includes('@')||password.length<6){showLoginError('Escribe un correo válido y una contraseña de al menos 6 caracteres.');return}
+  setBusy(true);
+  try{
+   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error){showLoginError(authMessage(error.message));return}
+   if(data.session){session=data.session;updateAuthUI();try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError('La cuenta se creó, pero no se pudo cargar el contador: '+e.message)}}
+   else{$('emailNotice').classList.remove('hide');$('loginSuccess').textContent='Registro recibido. Falta confirmar tu correo para poder entrar.';$('status').textContent='● CONFIRMA TU CORREO';}
+  }catch(e){showLoginError(authMessage(e.message))}finally{setBusy(false)}
  };
  $('signin').onclick=async()=>{
-  showLoginError('');$('loginSuccess').textContent='';
-  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  if(error){showLoginError(error.message);return}
-  session=data.session;updateAuthUI();
-  try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
+  showLoginError('');$('loginSuccess').textContent='';const email=$('email').value.trim(),password=$('password').value;
+  if(!email||!password){showLoginError('Escribe tu correo y contraseña.');return}
+  setBusy(true);
+  try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error){showLoginError(authMessage(error.message));if((error.message||'').toLowerCase().includes('email not confirmed'))$('emailNotice').classList.remove('hide');return}
+   session=data.session;updateAuthUI();try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('Iniciaste sesión, pero no se pudo cargar tu temporizador: '+e.message)}
+  }catch(e){showLoginError(authMessage(e.message))}finally{setBusy(false)}
  };
+ $('resend').onclick=async()=>{const email=$('email').value.trim();if(!email||!email.includes('@')){showLoginError('Escribe primero el correo con el que te registraste.');return}setBusy(true);showLoginError('');try{const {error}=await client.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)showLoginError(authMessage(error.message));else $('loginSuccess').textContent='Solicitud enviada. Revisa tu correo y la carpeta de Spam.'}catch(e){showLoginError(authMessage(e.message))}finally{setBusy(false)}};
  $('logout').onclick=async()=>{await client.auth.signOut();session=null;if(channel){await client.removeChannel(channel);channel=null}row={seconds:0,running:false,updated_at:new Date().toISOString()};updateAuthUI();$('status').textContent='● SESIÓN CERRADA';render()};
  $('start').onclick=async()=>{try{await writeState(current(),true);showError('')}catch(e){showError(e.message)}};
  $('pause').onclick=async()=>{try{await writeState(current(),false);showError('')}catch(e){showError(e.message)}};
@@ -146,9 +161,10 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
  $('apply').onclick=async()=>{const m=$('settime').value.trim().match(/^(?:(\d{1,3}):)?([0-5]?\d):([0-5]?\d)$/);if(!m){showError('Usa HH:MM:SS, por ejemplo 01:25:00');return}try{await writeState(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]),row.running);showError('')}catch(e){showError(e.message)}};
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(overlayUrlValue);showError('Enlace de tu overlay copiado.')}catch(e){prompt('Copia tu enlace personal:',overlayUrlValue)}};
  $('open').onclick=()=>{if(overlayUrlValue)window.open(overlayUrlValue,'_blank')};
- client.auth.onAuthStateChange(async(_event,newSession)=>{
+ client.auth.onAuthStateChange((_event,newSession)=>{
+  // No esperar consultas de Supabase dentro de este callback: puede bloquear el proceso de autenticación.
   const previous=session?.user?.id;session=newSession;
-  if(!overlay){updateAuthUI();if(session&&session.user.id!==previous){try{await setupPanel()}catch(e){showError(e.message)}}}
+  if(!overlay){updateAuthUI();if(session&&session.user.id!==previous){setTimeout(()=>{if(session?.user?.id===newSession.user.id)setupPanel().catch(e=>showError('No se pudo cargar tu temporizador: '+e.message))},0)}}
  });
  connect();setInterval(render,250);
 })();
