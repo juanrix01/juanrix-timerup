@@ -23,6 +23,10 @@ input{background:#080e19;color:white;border:1px solid var(--line);border-radius:
 .overlay{background:transparent;padding:0;display:block;min-height:0}.overlay .wrap{width:auto}.overlay .panel{border:0;background:transparent;box-shadow:none;padding:8px 14px}.overlay .brand,.overlay .sub,.overlay .controls,.overlay .login,.overlay .small{display:none!important}.overlay h1{font-size:18px;margin-bottom:2px;text-shadow:0 2px 5px #000}.overlay .clock{font-size:clamp(42px,8vw,76px);margin:0;text-shadow:0 2px 8px #000,0 0 18px #000}.overlay .status{font-size:10px;margin:0;text-shadow:0 2px 5px #000}
 @media(max-width:480px){.clock{letter-spacing:0}}
 
+.auth-tabs{display:flex;gap:8px;margin:18px 0 22px;padding:5px;border:1px solid #30415e;border-radius:13px;background:#0a1220}
+.auth-tab{flex:1;background:transparent;border:0;color:var(--muted);padding:12px 10px}
+.auth-tab.active{background:#263851;color:#fff;box-shadow:inset 0 0 0 1px #4b617f}
+#submitAuth{min-height:48px}
 /* Progreso visual del registro */
 .signup-steps{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 20px}
 .signup-step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;color:#8291aa;transition:color .25s}
@@ -63,18 +67,16 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
   <div class="status" id="status">● CONECTANDO</div>
   <div class="clock" id="clock">00:00:00</div>
   <div class="login" id="login">
-   <div class="sub">Crea tu cuenta gratis o inicia sesión</div>
-   <div class="signup-steps" aria-label="Pasos para comenzar">
-    <div class="signup-step active"><span>1</span><small>Correo</small></div>
-    <i></i><div class="signup-step"><span>2</span><small>Contraseña</small></div>
-    <i></i><div class="signup-step"><span>3</span><small>Confirmación</small></div>
+   <div class="sub">Accede a tu temporizador o crea tu cuenta gratis.</div>
+   <div class="auth-tabs">
+    <button id="tabSignin" class="auth-tab active" type="button">Iniciar sesión</button>
+    <button id="tabSignup" class="auth-tab" type="button">Registrarse</button>
    </div>
    <div class="row"><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu correo"></div></div>
-   <div class="row" id="continueRow"><button class="primary" id="continueAuth" type="button" style="width:100%">Siguiente</button></div>
-   <div class="row hide" id="passwordRow"><div class="field"><label for="password">Contraseña (mínimo 6 caracteres)</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></div></div>
-   <div class="row hide" id="authButtons"><button class="primary" id="signup" type="button">Crear cuenta gratis</button><button id="signin" type="button">Iniciar sesión</button></div>
-   <div class="row hide" id="backRow"><button id="backAuth" type="button">← Cambiar correo</button></div>
-   <div class="auth-note hide" id="authNotice" role="status" aria-live="polite"></div>\n   <button class="hide" id="resendEmail" type="button">Reenviar correo de confirmación</button>
+   <div class="row"><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña (mínimo 6 caracteres)"></div></div>
+   <div class="row"><button class="primary" id="submitAuth" type="button" style="width:100%">Iniciar sesión</button></div>
+   <div class="auth-note hide" id="authNotice" role="status" aria-live="polite"></div>
+   <button class="hide" id="resendEmail" type="button">Reenviar correo de confirmación</button>
    <div class="error" id="loginError" role="alert"></div><div class="success" id="loginSuccess" role="status" aria-live="polite"></div>
   </div>
   <div class="controls hide" id="controls">
@@ -180,63 +182,50 @@ button.primary{box-shadow:0 7px 20px #39d6a22a}
    if(params.has('auth')||params.has('code')){$('authNotice').classList.remove('hide');$('authNotice').classList.add('wait');$('authNotice').textContent='El correo fue abierto. Si ya confirmaste tu cuenta, inicia sesión con el mismo correo y contraseña.';history.replaceState({},document.title,location.pathname);}
   }
  }
- $('continueAuth').onclick=()=>{
+ let authMode='signin';
+ function setAuthMode(mode){
+  authMode=mode;
+  $('tabSignin').classList.toggle('active',mode==='signin');
+  $('tabSignup').classList.toggle('active',mode==='signup');
+  $('submitAuth').textContent=mode==='signup'?'Crear cuenta gratis':'Iniciar sesión';
+  $('password').autocomplete=mode==='signup'?'new-password':'current-password';
+  $('loginError').textContent='';$('loginSuccess').textContent='';
+  $('authNotice').classList.add('hide');$('resendEmail').classList.add('hide');
+ }
+ $('tabSignin').onclick=()=>setAuthMode('signin');
+ $('tabSignup').onclick=()=>setAuthMode('signup');
+ $('submitAuth').onclick=async()=>{
   showLoginError('');$('loginSuccess').textContent='';
-  const email=$('email').value.trim();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){showLoginError('Escribe un correo electrónico válido para continuar.');$('email').focus();return}
-  pendingEmail=email;
-  $('email').readOnly=true;
-  $('continueRow').classList.add('hide');
-  $('passwordRow').classList.remove('hide');
-  $('authButtons').classList.remove('hide');
-  $('backRow').classList.remove('hide');
-  $('password').focus();
-  $('signup-steps')?.classList.add('step-two');
-  document.querySelectorAll('.signup-step').forEach((el,i)=>el.classList.toggle('active',i<2));
- };
- $('backAuth').onclick=()=>{
-  $('email').readOnly=false;
-  $('continueRow').classList.remove('hide');
-  $('passwordRow').classList.add('hide');
-  $('authButtons').classList.add('hide');
-  $('backRow').classList.add('hide');
-  $('password').value='';
-  showLoginError('');$('loginSuccess').textContent='';
-  document.querySelectorAll('.signup-step').forEach((el,i)=>el.classList.toggle('active',i===0));
-  $('email').focus();
- };
- $('signup').onclick=async()=>{
-  showLoginError('');$('loginSuccess').textContent='';
-  const email=$('email').value.trim(),password=$('password').value;\n  pendingEmail=email;
-  if(!email||password.length<6){showLoginError('Escribe un correo válido y una contraseña de al menos 6 caracteres.');return}
-  const signupButton=$('signup');signupButton.disabled=true;signupButton.textContent='Creando cuenta…';
-  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://juanrix01.github.io/juanrix-timerup/?auth=confirmed'}});
-  signupButton.disabled=false;signupButton.textContent='Crear cuenta gratis';
-  if(error){showLoginError(error.message);return}
-  if(data.session){
-   session=data.session;updateAuthUI();
-   try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError(e.message)}
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showLoginError('Escribe un correo electrónico válido.');$('email').focus();return}
+  if(password.length<6){showLoginError('La contraseña debe tener al menos 6 caracteres.');$('password').focus();return}
+  const btn=$('submitAuth');btn.disabled=true;btn.textContent=authMode==='signup'?'Creando cuenta…':'Ingresando…';
+  if(authMode==='signup'){
+   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:'https://juanrix01.github.io/juanrix-timerup/?auth=confirmed'}});
+   btn.disabled=false;btn.textContent='Crear cuenta gratis';
+   if(error){showLoginError(error.message);return}
+   if(data.session){
+    session=data.session;updateAuthUI();
+    try{await setupPanel();$('status').textContent='● CUENTA CREADA · SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
+   }else{
+    $('authNotice').classList.remove('hide','bad');$('authNotice').classList.add('wait');
+    $('authNotice').innerHTML='<strong>¡Registro casi listo!</strong><br>Te enviamos un correo a <strong>'+email.replace(/[&<>"']/g,'')+'</strong>. Mantente pendiente de tu bandeja de entrada, abre el mensaje y pulsa <strong>Confirmar correo</strong>. Si no lo ves, revisa Spam. Después vuelve aquí e inicia sesión.';
+    $('resendEmail').classList.remove('hide');
+    $('loginSuccess').textContent='Debes confirmar el correo antes de iniciar sesión.';
+    pendingEmail=email;
+   }
   }else{
-   $('authNotice').classList.remove('hide','bad');$('authNotice').classList.add('wait');
-   $('authNotice').innerHTML='<strong>¡Ya casi está lista tu cuenta!</strong><br>Te enviamos un correo de confirmación a <strong>'+email.replace(/[&<>"']/g,'')+'</strong>. Abre ese mensaje y pulsa <strong>Confirmar correo</strong>. Revisa también Spam o Correo no deseado. Después volverás a JuanRix Timer y podrás iniciar sesión.';
-   $('loginSuccess').textContent='No cierres esta página hasta confirmar tu correo.';
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   btn.disabled=false;btn.textContent='Iniciar sesión';
+   if(error){
+    const msg=error.message||'No se pudo iniciar sesión.',lower=msg.toLowerCase();
+    showLoginError(lower.includes('email not confirmed')?'Tu correo todavía no está confirmado. Revisa tu bandeja de entrada y pulsa el enlace de confirmación.':lower.includes('invalid login credentials')?'El correo o la contraseña no coinciden. Si acabas de registrarte, confirma primero tu correo.':msg);
+    if(lower.includes('email not confirmed')){$('resendEmail').classList.remove('hide');pendingEmail=email}
+    return;
+   }
+   $('resendEmail').classList.add('hide');session=data.session;updateAuthUI();
+   try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
   }
- };
- $('signin').onclick=async()=>{
-  showLoginError('');$('loginSuccess').textContent='';
-  const signinButton=$('signin');signinButton.disabled=true;signinButton.textContent='Ingresando…';
-  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  signinButton.disabled=false;signinButton.textContent='Iniciar sesión';
-  if(error){
-   const msg=error.message||'No se pudo iniciar sesión.';
-   const lower=msg.toLowerCase();
-   showLoginError(lower.includes('email not confirmed')?'Tu correo todavía no está confirmado. Revisa tu bandeja de entrada y pulsa el enlace de confirmación. También puedes solicitar que te lo reenviemos.':lower.includes('invalid login credentials')?'El correo o la contraseña no coinciden. Verifica que estés usando el mismo correo con el que creaste la cuenta y que ya lo hayas confirmado.':msg);
-   if(lower.includes('email not confirmed')){$('resendEmail').classList.remove('hide');pendingEmail=$('email').value.trim();}
-   return;
-  }
-  $('resendEmail').classList.add('hide');
-  session=data.session;updateAuthUI();
-  try{await setupPanel();$('status').textContent='● SINCRONIZADO'}catch(e){showError('No se pudo cargar tu temporizador: '+e.message)}
  };
  $('resendEmail').onclick=async()=>{
   const email=pendingEmail||$('email').value.trim();
